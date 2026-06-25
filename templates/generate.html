@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Music Generator</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="sidebar">
+
+<h2>AI Music</h2>
+
+<ul>
+<li><a href="/">Home</a></li>
+<li><a href="/library">My Library</a></li>
+</ul>
+
+</div>
+
+<div class="main">
+
+<h1>Hello {{username}}</h1>
+
+<form method="POST">
+
+<textarea name="lyrics" placeholder="Enter lyrics"></textarea>
+
+<br>
+
+<select name="genre">
+
+<option value="pop">Pop</option>
+<option value="classical">Classical</option>
+<option value="lofi">LoFi</option>
+<option value="edm">EDM</option>
+
+</select>
+
+<button type="submit">Generate</button>
+
+</form>
+
+{% if song %}
+
+<img src="{{ url_for('static', filename='album.jpg') }}" class="album">
+
+<audio id="music" controls autoplay>
+
+<source src="{{ song }}" type="audio/mp3">
+
+</audio>
+
+<br><br>
+
+<button onclick="startRecording()">Start Recording</button>
+<button onclick="stopRecording()">Stop Recording</button>
+
+{% endif %}
+
+{% if lyrics %}
+
+<div class="lyrics">
+
+{% for line in lyrics.split('\n') %}
+<p>{{line}}</p>
+{% endfor %}
+
+</div>
+
+{% endif %}
+
+</div>
+
+</div>
+
+<script>
+
+let recorder;
+let chunks=[];
+
+async function startRecording(){
+
+const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+
+recorder = new MediaRecorder(stream);
+
+recorder.start();
+
+recorder.ondataavailable = e => chunks.push(e.data);
+
+}
+
+function stopRecording(){
+
+recorder.stop();
+
+recorder.onstop = e => {
+
+const blob = new Blob(chunks);
+
+const formData = new FormData();
+
+formData.append("audio", blob, "song.webm");
+
+fetch("/save_recording",{
+
+method:"POST",
+body:formData
+
+});
+
+chunks=[];
+
+alert("Recording saved to library!");
+
+}
+
+}
+
+</script>
+
+</body>
+</html>

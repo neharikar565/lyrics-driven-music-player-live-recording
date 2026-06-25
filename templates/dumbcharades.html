@@ -1,0 +1,386 @@
+```html
+<!DOCTYPE html>
+<html>
+<head>
+<title>Lyra</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:linear-gradient(#1f1f1f,#000);
+color:white;
+}
+
+/* LOGIN */
+
+.login{
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+height:100vh;
+background:radial-gradient(circle,#1db954,#000);
+}
+
+.login input{
+padding:12px;
+width:260px;
+border:none;
+border-radius:20px;
+margin:10px;
+}
+
+.login button{
+background:#1DB954;
+border:none;
+padding:12px 25px;
+border-radius:25px;
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+
+/* MAIN LAYOUT */
+
+.container{
+display:none;
+height:100vh;
+}
+
+.sidebar{
+width:230px;
+background:black;
+padding:25px;
+}
+
+.sidebar h2{
+color:#1DB954;
+}
+
+.sidebar p{
+color:#b3b3b3;
+margin:18px 0;
+}
+
+.main{
+flex:1;
+padding:30px;
+overflow:auto;
+}
+
+/* ALBUM */
+
+.album{
+display:flex;
+gap:30px;
+}
+
+.album img{
+width:250px;
+border-radius:10px;
+}
+
+/* TEXT */
+
+textarea{
+width:100%;
+height:120px;
+background:#222;
+color:white;
+border:none;
+padding:12px;
+border-radius:8px;
+}
+
+button{
+background:#1DB954;
+border:none;
+padding:10px 20px;
+border-radius:20px;
+color:white;
+margin:6px;
+cursor:pointer;
+}
+
+/* LIBRARY */
+
+.library-item{
+background:#181818;
+padding:15px;
+border-radius:10px;
+margin:12px 0;
+}
+
+/* PLAYER */
+
+.player{
+position:fixed;
+bottom:0;
+width:100%;
+height:85px;
+background:#181818;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- LOGIN -->
+
+<div class="login" id="login">
+
+<h1>Lyra 🎵</h1>
+
+<input id="username" placeholder="Enter your name">
+
+<button onclick="startApp()">Enter</button>
+
+</div>
+
+<!-- APP -->
+
+<div class="container" id="app">
+
+<div style="display:flex;width:100%">
+
+<!-- SIDEBAR -->
+
+<div class="sidebar">
+
+<h2>Lyra</h2>
+
+<p>Home</p>
+<p>Your Library</p>
+
+</div>
+
+<!-- MAIN -->
+
+<div class="main">
+
+<h1 id="welcome"></h1>
+
+<div class="album">
+
+<img src="https://picsum.photos/300">
+
+<div style="flex:1">
+
+<h2>Select Genre</h2>
+
+<select id="genre" onchange="changeMusic()">
+
+<option value="/static/audio/classical.mp3">Classical</option>
+<option value="/static/audio/pop.mp3">Pop</option>
+<option value="/static/audio/rock.mp3">Rock</option>
+<option value="/static/audio/lofi.mp3">Lofi</option>
+
+</select>
+
+<br><br>
+
+<h2>Enter Lyrics</h2>
+
+<textarea id="lyrics"></textarea>
+
+<br>
+
+<button onclick="showLyrics()">Show Lyrics</button>
+<button onclick="startRecording()">Start Recording</button>
+<button onclick="stopRecording()">Stop Recording</button>
+
+<h3>Lyrics</h3>
+
+<div id="lyricsDisplay"></div>
+
+</div>
+
+</div>
+
+<h2>Your Library</h2>
+
+<input placeholder="Search recordings" onkeyup="searchLibrary(this.value)">
+
+<div id="library"></div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- PLAYER -->
+
+<div class="player">
+
+<audio id="player" controls loop>
+
+<source id="musicSource" src="/static/audio/classical.mp3">
+
+</audio>
+
+</div>
+
+<script>
+
+/* LOGIN */
+
+function startApp(){
+
+let name=document.getElementById("username").value
+
+if(name===""){
+alert("Enter your name")
+return
+}
+
+document.getElementById("login").style.display="none"
+document.getElementById("app").style.display="flex"
+
+document.getElementById("welcome").innerText="Hello "+name+" 👋"
+
+loadLibrary()
+
+}
+
+/* GENRE CHANGE */
+
+function changeMusic(){
+
+let genre=document.getElementById("genre").value
+
+let player=document.getElementById("player")
+
+let source=document.getElementById("musicSource")
+
+source.src=genre
+
+player.load()
+player.play()
+
+}
+
+/* SHOW LYRICS */
+
+function showLyrics(){
+
+let lyrics=document.getElementById("lyrics").value
+
+document.getElementById("lyricsDisplay").innerText=lyrics
+
+}
+
+/* RECORDING */
+
+let recorder
+let audioChunks=[]
+
+async function startRecording(){
+
+let stream=await navigator.mediaDevices.getUserMedia({audio:true})
+
+recorder=new MediaRecorder(stream)
+
+recorder.ondataavailable=e=>audioChunks.push(e.data)
+
+recorder.start()
+
+alert("Recording started")
+
+}
+
+function stopRecording(){
+
+recorder.stop()
+
+recorder.onstop=e=>{
+
+let blob=new Blob(audioChunks,{type:"audio/webm"})
+
+let url=URL.createObjectURL(blob)
+
+saveRecording(url)
+
+/* Download */
+
+let a=document.createElement("a")
+a.href=url
+a.download="recording_"+Date.now()+".webm"
+a.click()
+
+audioChunks=[]
+
+}
+
+alert("Recording saved")
+
+}
+
+/* SAVE */
+
+function saveRecording(url){
+
+let library=JSON.parse(localStorage.getItem("library")||"[]")
+
+library.push(url)
+
+localStorage.setItem("library",JSON.stringify(library))
+
+loadLibrary()
+
+}
+
+/* LOAD */
+
+function loadLibrary(){
+
+let library=JSON.parse(localStorage.getItem("library")||"[]")
+
+let div=document.getElementById("library")
+
+div.innerHTML=""
+
+library.forEach((audio,i)=>{
+
+div.innerHTML+=`
+
+<div class="library-item">
+
+<p>Recording ${i+1}</p>
+
+<audio controls src="${audio}"></audio>
+
+</div>
+
+`
+
+})
+
+}
+
+/* SEARCH */
+
+function searchLibrary(text){
+
+let items=document.querySelectorAll(".library-item")
+
+items.forEach(i=>{
+
+i.style.display=i.innerText.toLowerCase().includes(text.toLowerCase())?"block":"none"
+
+})
+
+}
+
+</script>
+
+</body>
+</html>
+```

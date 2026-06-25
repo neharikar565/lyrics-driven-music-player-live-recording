@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>AI Music</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body class="home">
+
+<div class="home-box">
+
+<img src="{{ url_for('static', filename='music.jpg') }}" class="home-img">
+
+<h1>Hello Music Creator 🎵</h1>
+
+<form method="POST">
+
+<input type="text" name="username" placeholder="Enter your name" required>
+
+<button type="submit">Start Creating</button>
+
+</form>
+
+</div>
+
+</body>
+</html>

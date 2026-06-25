@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>AI Music Generator</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- Sidebar -->
+
+<div class="sidebar">
+
+<h2 class="logo">AI Music</h2>
+
+<ul>
+<li>Home</li>
+<li>Search</li>
+<li>Your Library</li>
+</ul>
+
+</div>
+
+
+<!-- Main Content -->
+
+<div class="main">
+
+<div class="content-area">
+
+<!-- LEFT SIDE -->
+
+<div class="music-section">
+
+<h1>Create Your Song</h1>
+
+<form method="POST">
+
+<textarea name="lyrics" placeholder="Write your lyrics here..." required></textarea>
+
+<br>
+
+<select name="genre">
+
+<option value="pop">Pop</option>
+<option value="classical">Classical</option>
+<option value="lofi">LoFi</option>
+<option value="edm">EDM</option>
+
+</select>
+
+<button type="submit">Generate</button>
+
+</form>
+
+
+{% if song %}
+
+<div class="music-card">
+
+<img src="{{ url_for('static', filename='album.jpg') }}" class="album">
+
+<h3>Generated Track</h3>
+
+<p>Genre: {{ genre }}</p>
+
+<audio controls autoplay>
+
+<source src="{{ song }}" type="audio/mp3">
+
+</audio>
+
+</div>
+
+{% endif %}
+
+</div>
+
+
+<!-- RIGHT SIDE LYRICS -->
+
+{% if lyrics %}
+
+<div class="lyrics-panel">
+
+<h2>Lyrics</h2>
+
+{% for line in lyrics.split('\n') %}
+
+<p>{{ line }}</p>
+
+{% endfor %}
+
+</div>
+
+{% endif %}
+
+</div>
+
+</div>
+
+</div>
+
+</body>
+</html>
